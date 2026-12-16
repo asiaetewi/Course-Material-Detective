@@ -1,0 +1,10 @@
+
+pymupdf
+pandas
+numpy
+nltk
+spacy
+scikit-learn
+networkx
+matplotlib
+pyvis
