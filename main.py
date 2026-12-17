@@ -1,7 +1,11 @@
 
 from src.pdf_extractor import download_pdf, extract_text_from_pdf
 from src.text_preprocessing import clean_text, remove_stopwords
-from src.keyword_extraction import extract_keywords, extract_concepts
+from src.keyword_extraction import (
+    extract_keywords,
+    extract_concepts,
+    extract_relationships
+)
 
 url = "https://ocw.mit.edu/courses/6-867-machine-learning-fall-2006/d26f49e758fa83b40c8f22496c857f14_lec1.pdf"
 
@@ -37,6 +41,13 @@ print("\nImportant concepts:")
 for concept, count in concepts:
     print(concept, count)
 
+relationships = extract_relationships(cleaned_text, concepts)
 
+print("\nConcept relationships:")
+
+for concept1, concept2, sentence in relationships:
+    print(concept1, "<->", concept2)
+    print("Sentence:", sentence)
+    print()
 
 
