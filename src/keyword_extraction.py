@@ -1,40 +1,26 @@
 
-from sklearn.feature_extraction.text import TfidfVectorizer
 import re
+
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.feature_extraction.text import CountVectorizer
 
 
-def extract_concepts(text, num_concepts=20):
-
-    vectorizer = CountVectorizer(
-        stop_words="english",
-        ngram_range=(1, 3)
-    )
-
-    result = vectorizer.fit_transform([text])
-
-    concepts = vectorizer.get_feature_names_out()
-
-    counts = result.toarray()[0]
-
-    concept_scores = sorted(
-        zip(concepts, counts),
-        key=lambda item: item[1],
-        reverse=True
-    )
-
-    return concept_scores[:num_concepts]
-    
-
+# Extract important keywords
 def extract_keywords(text, num_keywords=20):
 
     paragraphs = text.split("\n\n")
 
     paragraphs = [p for p in paragraphs if p.strip()]
 
+    if not paragraphs:
+        return []
+
     tfidf = TfidfVectorizer(stop_words="english")
 
-    result = tfidf.fit_transform(paragraphs)
+    try:
+        result = tfidf.fit_transform(paragraphs)
+    except ValueError:
+        return []
 
     word_scores = result.sum(axis=0).A1
 
@@ -47,10 +33,35 @@ def extract_keywords(text, num_keywords=20):
     )
 
     return keywords[:num_keywords]
-  
 
 
+# Extract possible concepts
+def extract_concepts(text, num_concepts=20):
 
+    vectorizer = CountVectorizer(
+        stop_words="english",
+        ngram_range=(1, 3)
+    )
+
+    try:
+        result = vectorizer.fit_transform([text])
+    except ValueError:
+        return []
+
+    concepts = vectorizer.get_feature_names_out()
+
+    counts = result.toarray()[0]
+
+    concept_scores = sorted(
+        zip(concepts, counts),
+        key=lambda item: item[1],
+        reverse=True
+    )
+
+    return concept_scores[:num_concepts]
+
+
+# Extract possible relationships
 def extract_relationships(text, concepts):
 
     text = re.sub(r'\s+', ' ', text)
@@ -75,11 +86,16 @@ def extract_relationships(text, concepts):
             for j in range(i + 1, len(found_concepts)):
 
                 concept1 = found_concepts[i]
+
                 concept2 = found_concepts[j]
 
-                relationships.append(
-                    (concept1, concept2, sentence)
+                relationship = (
+                    concept1,
+                    concept2,
+                    sentence
                 )
 
+                if relationship not in relationships:
+                    relationships.append(relationship)
+
     return relationships
-            
