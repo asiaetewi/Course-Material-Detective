@@ -1,0 +1,6 @@
+pymupdf
+requests
+nltk
+scikit-learn
+networkx
+pyvis
